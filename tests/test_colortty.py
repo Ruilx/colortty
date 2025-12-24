@@ -97,6 +97,25 @@ class TestColorTTY(unittest.TestCase):
         )
         self.assertEqual(s, "\033[96;45;1;4mAll\033[0m")
 
+    def test_black_color(self):
+        # 20251224 Bug:
+        # When the color is set to black (color order 0), it will be incorrectly rejected by the 0~7 color check and output the error message "Not a valid color type".
+        # 当设置颜色为黑色（颜色顺序为0的时候），将会错误地被0~7的颜色检查否定，并输出“Not a valid color type”错误信息。
+        s = colortty("Black").set(ColorTTY.Color.black()).make()
+        self.assertEqual(s, "\033[30mBlack\033[0m")
+        s = colortty("Black").set(ColorTTY.Color.black(lighter=True)).make()
+        self.assertEqual(s, "\033[90mBlack\033[0m")
+        s_bg = colortty("BG").set(ColorTTY.BackgroundColor.black()).make()
+        self.assertEqual(s_bg, "\033[40mBG\033[0m")
+        s_bg = colortty("BG").set(ColorTTY.BackgroundColor.black(lighter=True)).make()
+        self.assertEqual(s_bg, "\033[100mBG\033[0m")
+
+    def test_empty(self):
+        # 20251224 Bug:
+        # When no color or style content is set, the output results are accompanied by an empty escaped symbol "\e[m".
+        # 当没有设置任何颜色或样式内容时，输出的结果会带有空的转义符号“\e[m”。
+        s = colortty().make()
+        self.assertEqual(s, '')
 
 if __name__ == "__main__":
     unittest.main()

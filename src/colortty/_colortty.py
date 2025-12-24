@@ -149,7 +149,7 @@ class ColorTTY(object):
             parts.append(7)
         if isinstance(self.attr[self.Mode.Invisible], int) and self.attr[self.Mode.Invisible]:
             parts.append(8)
-        return f"{ColorTTY.EscapeChar}[{';'.join(map(lambda x: str(x), parts))}m{string}{ColorTTY.EscapeChar}{ColorTTY.Reset}"
+        return f"{ColorTTY.EscapeChar}[{';'.join(map(lambda x: str(x), parts))}m{string}{ColorTTY.EscapeChar}{ColorTTY.Reset}" if parts else string
 
     def __str__(self):
         return self.make(self.s) if self.s else ''
@@ -431,10 +431,10 @@ class _Color(object):
 
     @staticmethod
     def get_color_name(color: int, colorful: bool = False):
-        if 0 < color < 8:
+        if 0 <= color < 8:
             return ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"][color]
         elif color & 0xFF == 0x28:
-            if 0 < (color >> 8) < 256:
+            if 0 <= (color >> 8) < 256:
                 if colorful:
                     return f"256 color of index {colortty(" ".join(("".join(("'", _Color.Color256Index[color >> 8][0], ",")), "".join(("#", _Color.Color256Index[color >> 8][1]))))).set(_Color().color_256(color >> 8)).make()}"
                 else:
